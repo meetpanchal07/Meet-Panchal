@@ -36,16 +36,16 @@ function setTheme(theme) {
   }
 });
 
-// ─── GYROSCOPE TILT THEME ───
+// ─── GYROSCOPE TILT THEME (SENSITIVE) ───
 let lastTiltTime = 0;
-const TILT_THRESHOLD = 45;
-const TILT_COOLDOWN = 1500;
+const TILT_THRESHOLD = 20; // High sensitivity
+const TILT_COOLDOWN = 1000;
 
 window.addEventListener('deviceorientation', (event) => {
   const now = Date.now();
   if (now - lastTiltTime < TILT_COOLDOWN) return;
 
-  const tilt = Math.abs(event.gamma); // Left/Right tilt
+  const tilt = Math.abs(event.gamma); 
   if (tilt > TILT_THRESHOLD) {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     setTheme(currentTheme === 'light' ? 'dark' : 'light');
@@ -237,84 +237,101 @@ if (typingText) {
 }
 
 // ─── VCARD DOWNLOAD ───
-function downloadVCard() {
-  const vcard = `BEGIN:VCARD
-VERSION:3.0
-FN:Meet Panchal
-TITLE:Software Developer
-TEL;TYPE=CELL:+919227076117
-EMAIL:meetpanchalk@gmail.com
-URL:https://linkedin.com/in/meet-panchal
-END:VCARD`;
-  const blob = new Blob([vcard], { type: 'text/vcard' });
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'Meet_Panchal.vcf';
-  a.click();
-  showToast("Contact card downloaded!");
-}
+// ─── 10 MICRO-FUNCTIONS (PREMIUM UX) ───
 
-// ─── PROJECT MODALS ───
-const modal = document.getElementById('project-modal');
-const modalClose = document.getElementById('modal-close');
-const modalTriggers = document.querySelectorAll('.modal-trigger');
-
-const projectData = [
-  {
-    title: "Tour & Travels Booking Website",
-    desc: "A high-performance travel booking platform built with Python and Django. Features include advanced user authentication, real-time booking management, and a robust ORM-driven database structure. Designed for maximum scalability and a smooth user journey.",
-    stack: ["Python", "Django", "MySQL", "CSS3"],
-    link: "#",
-    image: "project_travel_mockup_1778773292016.png"
-  },
-  {
-    title: "Syllabus Checkbox Tracker",
-    desc: "A productivity powerhouse for students. This tool uses a custom PHP backend to track syllabus progress with persistent state management, ensuring students never lose their place. Features a responsive dashboard for multi-device access.",
-    stack: ["PHP", "MySQL", "JavaScript", "Responsive"],
-    link: "#",
-    image: "project_tracker_mockup_1778773307403.png"
-  },
-  {
-    title: "Click Dot Pg",
-    desc: "A comprehensive PG management solution. Designed for scale, it handles tenant lifecycle management, automated billing, and room inventory with a sleek glassmorphism dashboard, simplifying complex property administration.",
-    stack: ["PHP", "SQL", "JavaScript", "Dashboard"],
-    link: "#",
-    image: "project_pg_mockup_1778773330050.png"
-  }
-];
-
-modalTriggers.forEach(trigger => {
-  trigger.addEventListener('click', () => {
-    const index = trigger.getAttribute('data-project');
-    const data = projectData[index];
-    
-    document.getElementById('modal-title').textContent = data.title;
-    document.getElementById('modal-desc').textContent = data.desc;
-    document.getElementById('modal-link').href = data.link;
-    document.getElementById('modal-image').style.backgroundImage = `url('${data.image}')`;
-    
-    const stackContainer = document.getElementById('modal-stack');
-    stackContainer.innerHTML = data.stack.map(s => `<span class="exp-tag">${s}</span>`).join('');
-    
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden'; 
+// 1. Magnetic Elements
+const magneticEls = document.querySelectorAll('.logo, .desktop-nav a, .btn-prestige, .btn-secondary, .social-icon-btn');
+magneticEls.forEach(el => {
+  el.addEventListener('mousemove', (e) => {
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    el.style.transform = `translate3d(${x * 0.3}px, ${y * 0.3}px, 0)`;
+  });
+  el.addEventListener('mouseleave', () => {
+    el.style.transform = `translate3d(0, 0, 0)`;
   });
 });
 
-const closeModal = () => {
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-};
-
-if (modalClose) modalClose.addEventListener('click', closeModal);
-if (modal) {
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) closeModal();
+// 2. Glass Shine Effect
+document.querySelectorAll('.prestige-panel').forEach(panel => {
+  panel.addEventListener('mousemove', (e) => {
+    const rect = panel.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    panel.style.setProperty('--mouse-x', `${x}%`);
+    panel.style.setProperty('--mouse-y', `${y}%`);
   });
-}
+});
+
+// 3. Counter Animation
+const stats = document.querySelectorAll('.stat-num');
+const observerOptionsStat = { threshold: 1.0 };
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const target = parseFloat(entry.target.innerText);
+      let count = 0;
+      const step = target / 50;
+      const updateCount = () => {
+        count += step;
+        if (count < target) {
+          entry.target.innerText = target % 1 === 0 ? Math.floor(count) : count.toFixed(2);
+          requestAnimationFrame(updateCount);
+        } else {
+          entry.target.innerText = target;
+        }
+      };
+      updateCount();
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, observerOptionsStat);
+stats.forEach(s => counterObserver.observe(s));
+
+// 4. Smart Tab Title
+const originalTitle = document.title;
+window.addEventListener('blur', () => document.title = "Don't forget me! 👋");
+window.addEventListener('focus', () => document.title = originalTitle);
+
+// 5. Cursor Depth on Cards
+const cursorMain = document.getElementById('custom-cursor');
+document.querySelectorAll('.project-card, .skill-group').forEach(el => {
+  el.addEventListener('mouseenter', () => { if(cursorMain) cursorMain.style.mixBlendMode = 'overlay'; });
+  el.addEventListener('mouseleave', () => { if(cursorMain) cursorMain.style.mixBlendMode = 'difference'; });
+});
+
+// 6. Click Pulse Effect
+window.addEventListener('click', (e) => {
+  const pulse = document.createElement('div');
+  pulse.className = 'click-pulse';
+  pulse.style.left = `${e.clientX}px`;
+  pulse.style.top = `${e.clientY}px`;
+  document.body.appendChild(pulse);
+  setTimeout(() => pulse.remove(), 600);
+});
+
+// 7. Header Shrink on Scroll
+const siteHeader = document.getElementById('site-header');
+window.addEventListener('scroll', () => {
+  if (siteHeader) siteHeader.classList.toggle('header-scrolled', window.scrollY > 50);
+}, { passive: true });
+
+// 8. Subtle Parallax for Blobs
+const blobsContainer = document.querySelector('.bg-blobs');
+window.addEventListener('scroll', () => {
+  if (blobsContainer) blobsContainer.style.transform = `translateY(${window.pageYOffset * 0.1}px)`;
+}, { passive: true });
+
+// 9. Floating Side Navigation (Active Logic is already in main scroll)
+
+// 10. Mouse-Follow Background Light
+window.addEventListener('mousemove', (e) => {
+  const x = (e.clientX / window.innerWidth) * 100;
+  const y = (e.clientY / window.innerHeight) * 100;
+  document.documentElement.style.setProperty('--bg-x', `${x}%`);
+  document.documentElement.style.setProperty('--bg-y', `${y}%`);
+});
 
 // ─── PRELOADER ───
 window.addEventListener('load', () => {
