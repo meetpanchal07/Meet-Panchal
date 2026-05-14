@@ -15,7 +15,15 @@
 </head>
 
 <body>
-  <div id="scroll-progress"></div>
+  <!-- PRELOADER -->
+  <div id="preloader">
+    <div class="preloader-content">
+      <div class="preloader-logo">MP.</div>
+      <div class="preloader-bar"><div class="preloader-progress"></div></div>
+    </div>
+  </div>
+
+  <div id="theme-transition-overlay"></div>
   <div class="noise-overlay"></div>
   <div class="bg-blobs">
     <div class="blob"></div>
@@ -39,6 +47,9 @@
           <span id="theme-icon">DARK</span>
         </button>
       </nav>
+      <div class="scroll-progress-container">
+        <div id="scroll-progress-bar"></div>
+      </div>
       <button class="hamburger" id="hamburger" aria-label="Menu">
         <span></span><span></span><span></span>
       </button>
@@ -60,6 +71,9 @@
       <a href="#certifications">Certs</a>
       <a href="#contact">Contact</a>
       <a href="resume.pdf" target="_blank" style="font-size:1.5rem;">Download CV</a>
+      <button class="theme-toggle-mobile" id="mobile-theme-toggle" style="margin-top: 2rem; padding: 1rem; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-border); color: var(--text); font-weight: 800; letter-spacing: 0.1em; width: 100%; text-transform: uppercase;">
+        <span id="mobile-theme-icon">DARK</span>
+      </button>
     </nav>
   </div>
 
@@ -78,12 +92,11 @@
           </span>
         </div>
       </h1>
-      <p class="hero-sub animate-up">B.Tech Information Technology &nbsp;•&nbsp; IT Fresher &nbsp;•&nbsp; Aspiring
-        Software Developer</p>
+      <p class="hero-sub animate-up">B.Tech Information Technology &nbsp;•&nbsp; <span id="typing-text"></span></p>
       <div class="hero-actions animate-up">
         <a href="resume.pdf" target="_blank" class="btn-prestige">Download CV</a>
+        <button onclick="downloadVCard()" class="btn-secondary">Save Contact</button>
         <a href="#projects" class="btn-secondary">View My Work</a>
-        <a href="#contact" class="btn-secondary">Get In Touch</a>
       </div>
       <div class="hero-stats animate-up">
         <div class="stat"><span class="stat-num">4</span><span class="stat-label">Internships</span></div>
@@ -125,13 +138,13 @@
               <div class="info-val">B.Tech IT — Aditya Silver Oak</div>
             </div>
           </div>
-          <div class="info-card animate-right" data-delay="300">
+          <div class="info-card animate-right" data-delay="300" onclick="copyText('meetpanchalk@gmail.com')" style="cursor: pointer;">
             <div>
               <div class="info-title">Email</div>
               <div class="info-val">meetpanchalk@gmail.com</div>
             </div>
           </div>
-          <div class="info-card animate-right" data-delay="400">
+          <div class="info-card animate-right" data-delay="400" onclick="copyText('+919227076117')" style="cursor: pointer;">
             <div>
               <div class="info-title">Phone</div>
               <div class="info-val">+91 9227076117</div>
@@ -154,7 +167,7 @@
       <div class="section-label">02 / Skills</div>
       <h2 class="section-title centered animate-up">Technical Arsenal</h2>
       <div class="skills-grid">
-        <div class="skill-group prestige-panel animate-left">
+        <div class="skill-group prestige-panel animate-left wide">
           <h3 class="skill-group-title">Languages</h3>
           <div class="skill-tags">
             <span class="skill-tag">Python</span><span class="skill-tag">C</span><span class="skill-tag">C++</span>
@@ -162,7 +175,7 @@
               class="skill-tag">JavaScript</span>
           </div>
         </div>
-        <div class="skill-group prestige-panel animate-right">
+        <div class="skill-group prestige-panel animate-right wide">
           <h3 class="skill-group-title">Web</h3>
           <div class="skill-tags">
             <span class="skill-tag">HTML5</span><span class="skill-tag">CSS3</span><span class="skill-tag">Responsive
@@ -170,7 +183,7 @@
             <span class="skill-tag">ReactJS</span>
           </div>
         </div>
-        <div class="skill-group prestige-panel animate-left">
+        <div class="skill-group prestige-panel animate-left tall">
           <h3 class="skill-group-title">Frameworks & DB</h3>
           <div class="skill-tags">
             <span class="skill-tag">Django</span><span class="skill-tag">MySQL</span>
@@ -191,14 +204,13 @@
             <span class="skill-tag">Time Management</span><span class="skill-tag">Communication</span>
           </div>
         </div>
-        <div class="skill-group prestige-panel animate-up">
+        <div class="skill-group prestige-panel animate-up wide">
           <h3 class="skill-group-title">Hobbies</h3>
           <div class="skill-tags">
             <span class="skill-tag">Photography</span><span class="skill-tag">Traveling</span>
             <span class="skill-tag">Tech Blogging</span><span class="skill-tag">Gaming</span>
             <span class="skill-tag">Exploring AI</span>
             <span class="skill-tag">Music</span>
-
           </div>
         </div>
         <div class="skill-group prestige-panel animate-up">
@@ -322,6 +334,7 @@
             <span class="exp-tag">Python</span><span class="exp-tag">Django</span><span
               class="exp-tag">HTML5</span><span class="exp-tag">CSS3</span><span class="exp-tag">MySQL</span>
           </div>
+          <button class="btn-secondary modal-trigger" data-project="0" style="margin-top:auto; width:fit-content;">Full Details</button>
         </div>
 
         <div class="project-card prestige-panel animate-up">
@@ -334,6 +347,7 @@
             <span class="exp-tag">HTML5</span><span class="exp-tag">CSS3</span><span
               class="exp-tag">JavaScript</span><span class="exp-tag">PHP</span><span class="exp-tag">MySQL</span>
           </div>
+          <button class="btn-secondary modal-trigger" data-project="1" style="margin-top:auto; width:fit-content;">Full Details</button>
         </div>
 
         <div class="project-card prestige-panel animate-up">
@@ -346,6 +360,7 @@
             <span class="exp-tag">HTML</span><span class="exp-tag">CSS</span><span
               class="exp-tag">JavaScript</span><span class="exp-tag">PHP</span><span class="exp-tag">SQL</span>
           </div>
+          <button class="btn-secondary modal-trigger" data-project="2" style="margin-top:auto; width:fit-content;">Full Details</button>
         </div>
 
       </div>
@@ -499,20 +514,24 @@
     </div>
   </footer>
 
-  <!-- MOBILE ACTION BAR -->
-  <div class="mobile-action-bar">
-    <a href="https://wa.me/919227076117" class="m-action-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1Z"/><path d="M14 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1Z"/><path d="M9.5 15.5c.85 2 3.15 2 4 0"/></svg>
-      <span>WhatsApp</span>
-    </a>
-    <a href="tel:+919227076117" class="m-action-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      <span>Call</span>
-    </a>
-    <a href="resume.pdf" target="_blank" class="m-action-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>CV</span>
-    </a>
+  <!-- PROJECT MODAL -->
+  <div id="project-modal" class="modal-overlay">
+    <div class="modal-content prestige-panel">
+      <button class="modal-close" id="modal-close">&times;</button>
+      <div class="modal-body">
+        <div class="modal-image-wrapper">
+          <div id="modal-image" class="modal-image"></div>
+        </div>
+        <div class="modal-info">
+          <h2 id="modal-title" class="modal-title"></h2>
+          <div id="modal-stack" class="project-stack"></div>
+          <p id="modal-desc" class="modal-desc"></p>
+          <div class="modal-actions">
+            <a href="#" id="modal-link" target="_blank" class="btn-prestige">Live Preview</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- TOAST -->

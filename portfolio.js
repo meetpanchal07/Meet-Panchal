@@ -1,16 +1,39 @@
 // ─── THEME TOGGLE ───
 const themeToggle = document.getElementById('theme-toggle');
+const mobileThemeToggle = document.getElementById('mobile-theme-toggle');
 const themeIcon = document.getElementById('theme-icon');
+const mobileThemeIcon = document.getElementById('mobile-theme-icon');
 
 function setTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('theme', theme);
-  themeIcon.textContent = theme === 'light' ? 'LIGHT' : 'DARK';
+  const overlay = document.getElementById('theme-transition-overlay');
+  if (overlay) {
+    overlay.style.background = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    overlay.classList.add('active');
+    
+    setTimeout(() => {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      const label = theme === 'light' ? 'LIGHT' : 'DARK';
+      if (themeIcon) themeIcon.textContent = label;
+      if (mobileThemeIcon) mobileThemeIcon.textContent = label;
+      
+      setTimeout(() => {
+        overlay.classList.remove('active');
+      }, 400);
+    }, 400);
+  } else {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  }
 }
 
-themeToggle.addEventListener('click', () => {
-  const currentTheme = document.documentElement.getAttribute('data-theme');
-  setTheme(currentTheme === 'light' ? 'dark' : 'light');
+[themeToggle, mobileThemeToggle].forEach(btn => {
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      setTheme(currentTheme === 'light' ? 'dark' : 'light');
+    });
+  }
 });
 
 const savedTheme = localStorage.getItem('theme') || 'dark';
@@ -19,24 +42,9 @@ setTheme(savedTheme);
 // ─── TOUCH DEVICE CHECK ───
 const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
-// ─── HEADER & SCROLL PROGRESS ───
+// ─── HEADER SCROLL EFFECT ───
 const header = document.getElementById('site-header');
-const scrollProgress = document.getElementById('scroll-progress');
-let lastScrollY = window.scrollY;
-let scrollVelocity = 0;
-
 window.addEventListener('scroll', () => {
-  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-  const scrolled = (winScroll / height) * 100;
-  
-  // Adaptive Blur
-  scrollVelocity = Math.min(Math.abs(window.scrollY - lastScrollY), 50);
-  const blurValue = 40 + (scrollVelocity * 0.8);
-  header.style.setProperty('--header-blur', `${blurValue}px`);
-  lastScrollY = window.scrollY;
-
-  if (scrollProgress) scrollProgress.style.width = scrolled + "%";
   header.classList.toggle('header-scrolled', window.scrollY > 20);
 }, { passive: true });
 
@@ -87,176 +95,254 @@ document.querySelectorAll('.animate-up, .animate-left, .animate-right').forEach(
   observer.observe(el);
 });
 
-// ─── ELASTIC MAGNETIC & 3D EFFECTS ───
-const applyElasticEffect = (el, strength = 0.35) => {
-  el.addEventListener('mousemove', (e) => {
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) * strength;
-    const y = (e.clientY - rect.top - rect.height / 2) * strength;
-    
-    const rotateY = (e.clientX - rect.left) / rect.width - 0.5;
-    const rotateX = (e.clientY - rect.top) / rect.height - 0.5;
-
-    el.style.transform = `translate3d(${x}px, ${y}px, 0) perspective(1000px) rotateY(${rotateY * 10}deg) rotateX(${rotateX * -10}deg) scale(1.02)`;
-    el.style.transition = 'transform 0.1s ease-out';
-  });
-
-  el.addEventListener('mouseleave', () => {
-    el.style.transform = 'translate3d(0, 0, 0) rotateY(0) rotateX(0) scale(1)';
-    el.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
-  });
-};
-
+// ─── MOUSE-ONLY EFFECTS ───
 if (!isTouchDevice) {
-  document.querySelectorAll('.btn-prestige, .btn-secondary, .prestige-panel, .info-card, .skill-tag, .footer-btn').forEach(el => {
-    applyElasticEffect(el, el.classList.contains('prestige-panel') ? 0.1 : 0.4);
+  // MAGNETIC ELEMENTS
+  document.querySelectorAll('.btn-prestige, .btn-secondary, .theme-toggle, .logo, .social-btn').forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = (e.clientX - rect.left - rect.width / 2) * 0.35;
+      const y = (e.clientY - rect.top - rect.height / 2) * 0.35;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    btn.addEventListener('mouseleave', () => btn.style.transform = '');
+  });
+
+  // HERO PARALLAX
+  const heroTitle = document.getElementById('hero-title');
+  if (heroTitle) {
+    const spans = heroTitle.querySelectorAll('span');
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 25;
+      const y = (e.clientY / window.innerHeight - 0.5) * 25;
+      spans.forEach((span, i) => {
+        span.style.transform = `translate3d(${x * (i * 0.04)}px, ${y * (i * 0.04)}px, 0)`;
+      });
+    });
+  }
+
+  // 3D CARD EFFECT
+  document.querySelectorAll('.prestige-panel').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${y * -8}deg) translateY(-10px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
   });
 }
+
+// ─── CUSTOM CURSOR ───
+const cursor = document.getElementById('custom-cursor');
+if (cursor) {
+  document.addEventListener('mousemove', (e) => {
+    cursor.style.transform = `translate3d(${e.clientX - 10}px, ${e.clientY - 10}px, 0)`;
+  });
+
+  document.querySelectorAll('a, button, .info-card, .logo').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+}
+
+// ─── SCROLL PROGRESS & ACTIVE NAV ───
+const progressBar = document.getElementById('scroll-progress-bar');
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.desktop-nav a');
+
+window.addEventListener('scroll', () => {
+  // Progress bar logic
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  if (progressBar) progressBar.style.width = scrolled + "%";
+
+  // Active section logic
+  let current = "";
+  sections.forEach((section) => {
+    const sectionTop = section.offsetTop;
+    const sectionHeight = section.clientHeight;
+    if (pageYOffset >= sectionTop - 150) {
+      current = section.getAttribute("id");
+    }
+  });
+
+  navLinks.forEach((link) => {
+    link.classList.remove("active");
+    if (link.getAttribute("href") && link.getAttribute("href").includes(current)) {
+      link.classList.add("active");
+    }
+  });
+}, { passive: true });
+
+// ─── COPY TEXT ───
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast("Copied: " + text);
+  });
+}
+
+// ─── TYPING ANIMATION ───
+const typingText = document.getElementById('typing-text');
+if (typingText) {
+  const phrases = ["IT Fresher", "Aspiring Software Developer", "Python Enthusiast", "Web Craftsman"];
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  function type() {
+    const currentPhrase = phrases[phraseIndex];
+    if (isDeleting) {
+      typingText.textContent = currentPhrase.substring(0, charIndex - 1);
+      charIndex--;
+    } else {
+      typingText.textContent = currentPhrase.substring(0, charIndex + 1);
+      charIndex++;
+    }
+
+    let typeSpeed = isDeleting ? 50 : 100;
+
+    if (!isDeleting && charIndex === currentPhrase.length) {
+      isDeleting = true;
+      typeSpeed = 2000; // Pause at end
+    } else if (isDeleting && charIndex === 0) {
+      isDeleting = false;
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      typeSpeed = 500;
+    }
+
+    setTimeout(type, typeSpeed);
+  }
+  type();
+}
+
+// ─── VCARD DOWNLOAD ───
+function downloadVCard() {
+  const vcard = `BEGIN:VCARD
+VERSION:3.0
+FN:Meet Panchal
+TITLE:Software Developer
+TEL;TYPE=CELL:+919227076117
+EMAIL:meetpanchalk@gmail.com
+URL:https://linkedin.com/in/meet-panchal
+END:VCARD`;
+  const blob = new Blob([vcard], { type: 'text/vcard' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Meet_Panchal.vcf';
+  a.click();
+  showToast("Contact card downloaded!");
+}
+
+// ─── PROJECT MODALS ───
+const modal = document.getElementById('project-modal');
+const modalClose = document.getElementById('modal-close');
+const modalTriggers = document.querySelectorAll('.modal-trigger');
+
+const projectData = [
+  {
+    title: "Tour & Travels Booking Website",
+    desc: "A high-performance travel booking platform built with Python and Django. Features include advanced user authentication, real-time booking management, and a robust ORM-driven database structure.",
+    stack: ["Python", "Django", "MySQL", "CSS3"],
+    link: "#"
+  },
+  {
+    title: "Syllabus Checkbox Tracker",
+    desc: "A productivity powerhouse for students. This tool uses a custom PHP backend to track syllabus progress with persistent state management, ensuring students never lose their place.",
+    stack: ["PHP", "MySQL", "JavaScript", "Responsive"],
+    link: "#"
+  },
+  {
+    title: "Click Dot Pg",
+    desc: "A comprehensive PG management solution. Designed for scale, it handles tenant lifecycle management, automated billing, and room inventory with a sleek glassmorphism dashboard.",
+    stack: ["PHP", "SQL", "JavaScript", "Dashboard"],
+    link: "#"
+  }
+];
+
+modalTriggers.forEach(trigger => {
+  trigger.addEventListener('click', () => {
+    const index = trigger.getAttribute('data-project');
+    const data = projectData[index];
+    
+    document.getElementById('modal-title').textContent = data.title;
+    document.getElementById('modal-desc').textContent = data.desc;
+    document.getElementById('modal-link').href = data.link;
+    
+    const stackContainer = document.getElementById('modal-stack');
+    stackContainer.innerHTML = data.stack.map(s => `<span class="exp-tag">${s}</span>`).join('');
+    
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden'; 
+  });
+});
+
+const closeModal = () => {
+  if (modal) {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+};
+
+if (modalClose) modalClose.addEventListener('click', closeModal);
+if (modal) {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+}
+
+// ─── PRELOADER ───
+window.addEventListener('load', () => {
+  const preloader = document.getElementById('preloader');
+  if (preloader) {
+    setTimeout(() => {
+      preloader.classList.add('fade-out');
+    }, 1500);
+  }
+});
+
+// ─── SCROLL-SYNC BLOBS ───
+const blobs = document.querySelectorAll('.blob');
+window.addEventListener('scroll', () => {
+  const scrolled = window.pageYOffset;
+  blobs.forEach((blob, i) => {
+    const speed = (i + 1) * 0.15;
+    const yPos = -(scrolled * speed);
+    const xPos = Math.sin(scrolled * 0.002 + i) * 50;
+    blob.style.transform = `translate3d(${xPos}px, ${yPos}px, 0) rotate(${scrolled * 0.05}deg)`;
+  });
+}, { passive: true });
+
+// ─── UI MICRO-SOUNDS ───
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTick() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+  gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.1);
+}
+
+document.querySelectorAll('a, button, .skill-tag, .info-card').forEach(el => {
+  el.addEventListener('mousedown', playTick);
+});
 
 // ─── TOAST ───
 const toast = document.getElementById('toast');
 function showToast(msg) {
+  if (!toast) return;
   toast.textContent = msg;
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
-
-// ─── TEXT SCRAMBLE EFFECT ───
-class TextScramble {
-  constructor(el) {
-    this.el = el;
-    this.chars = '!<>-_\\/[]{}—=+*^?#________';
-    this.update = this.update.bind(this);
-  }
-  setText(newText) {
-    const oldText = this.el.innerText;
-    const length = Math.max(oldText.length, newText.length);
-    const promise = new Promise((resolve) => this.resolve = resolve);
-    this.queue = [];
-    for (let i = 0; i < length; i++) {
-      const from = oldText[i] || '';
-      const to = newText[i] || '';
-      const start = Math.floor(Math.random() * 40);
-      const end = start + Math.floor(Math.random() * 40);
-      this.queue.push({ from, to, start, end });
-    }
-    cancelAnimationFrame(this.frameRequest);
-    this.frame = 0;
-    this.update();
-    return promise;
-  }
-  update() {
-    let output = '';
-    let complete = 0;
-    for (let i = 0, n = this.queue.length; i < n; i++) {
-      let { from, to, start, end, char } = this.queue[i];
-      if (this.frame >= end) {
-        complete++;
-        output += to;
-      } else if (this.frame >= start) {
-        if (!char || Math.random() < 0.28) {
-          char = this.randomChar();
-          this.queue[i].char = char;
-        }
-        output += `<span class="scramble-char">${char}</span>`;
-      } else {
-        output += from;
-      }
-    }
-    this.el.innerHTML = output;
-    if (complete === this.queue.length) {
-      this.resolve();
-    } else {
-      this.frameRequest = requestAnimationFrame(this.update);
-      this.frame++;
-    }
-  }
-  randomChar() {
-    return this.chars[Math.floor(Math.random() * this.chars.length)];
-  }
-}
-
-const nameParts = document.querySelectorAll('.name-part');
-nameParts.forEach(part => {
-  const fx = new TextScramble(part);
-  const originalText = part.innerText;
-  fx.setText(originalText);
-});
-
-// ─── DYNAMIC BACKGROUND & PROJECT PEEKING ───
-const blobs = document.querySelectorAll('.blob');
-const projectsSection = document.getElementById('projects');
-
-window.addEventListener('mousemove', (e) => {
-  const x = e.clientX / window.innerWidth;
-  const y = e.clientY / window.innerHeight;
-  
-  blobs.forEach((blob, i) => {
-    const speed = (i + 1) * 20;
-    blob.style.transform = `translate(${(x - 0.5) * speed}px, ${(y - 0.5) * speed}px)`;
-  });
-});
-
-document.querySelectorAll('.project-card').forEach(card => {
-  card.addEventListener('mouseenter', () => {
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
-    projectsSection.style.setProperty('--section-glow', randomColor);
-  });
-  card.addEventListener('mouseleave', () => {
-    projectsSection.style.setProperty('--section-glow', 'transparent');
-  });
-});
-
-// ─── VISUAL HAPTICS (TOUCH) ───
-const hapticTargets = '.btn-prestige, .btn-secondary, .footer-btn, .social-icon-btn, .skill-tag, .m-action-item';
-document.querySelectorAll(hapticTargets).forEach(btn => {
-  btn.addEventListener('touchstart', () => btn.classList.add('tap-active'), { passive: true });
-  btn.addEventListener('touchend', () => btn.classList.remove('tap-active'), { passive: true });
-  btn.addEventListener('touchcancel', () => btn.classList.remove('tap-active'), { passive: true });
-});
-
-// ─── MOBILE GYROSCOPE & TILT-THEME ───
-let lastShake = 0;
-if (window.DeviceOrientationEvent && isTouchDevice) {
-  window.addEventListener('deviceorientation', (e) => {
-    // 1. Tilt-to-Toggle Theme (Extreme tilt)
-    if (Math.abs(e.gamma) > 75 || Math.abs(e.beta) > 115) {
-      const now = Date.now();
-      if (now - lastShake > 1200) {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        setTheme(currentTheme === 'light' ? 'dark' : 'light');
-        lastShake = now;
-        showToast('Theme Toggled via Tilt!');
-      }
-    }
-
-    // 2. Gyroscope Parallax
-    const x = e.gamma / 45;
-    const y = (e.beta - 45) / 45;
-    blobs.forEach((blob, i) => {
-      const speed = (i + 1) * 15;
-      blob.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
-    });
-  }, true);
-}
-
-// ─── LIQUID PAGE TRANSITIONS ───
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-  anchor.addEventListener('click', function(e) {
-    const target = document.querySelector(this.getAttribute('href'));
-    if (target) {
-      e.preventDefault();
-      document.body.classList.add('liquid-warp');
-      setTimeout(() => {
-        target.scrollIntoView({ behavior: 'smooth' });
-        setTimeout(() => document.body.classList.remove('liquid-warp'), 800);
-      }, 50);
-    }
-  });
-});
-
-document.getElementById('contact-email').addEventListener('click', (e) => {
-  e.preventDefault();
-  navigator.clipboard.writeText('meetpanchalk@gmail.com').then(() => showToast('Email copied!'));
-});
