@@ -36,6 +36,23 @@ function setTheme(theme) {
   }
 });
 
+// ─── GYROSCOPE TILT THEME ───
+let lastTiltTime = 0;
+const TILT_THRESHOLD = 45;
+const TILT_COOLDOWN = 1500;
+
+window.addEventListener('deviceorientation', (event) => {
+  const now = Date.now();
+  if (now - lastTiltTime < TILT_COOLDOWN) return;
+
+  const tilt = Math.abs(event.gamma); // Left/Right tilt
+  if (tilt > TILT_THRESHOLD) {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    setTheme(currentTheme === 'light' ? 'dark' : 'light');
+    lastTiltTime = now;
+  }
+}, true);
+
 const savedTheme = localStorage.getItem('theme') || 'dark';
 setTheme(savedTheme);
 
@@ -246,21 +263,24 @@ const modalTriggers = document.querySelectorAll('.modal-trigger');
 const projectData = [
   {
     title: "Tour & Travels Booking Website",
-    desc: "A high-performance travel booking platform built with Python and Django. Features include advanced user authentication, real-time booking management, and a robust ORM-driven database structure.",
+    desc: "A high-performance travel booking platform built with Python and Django. Features include advanced user authentication, real-time booking management, and a robust ORM-driven database structure. Designed for maximum scalability and a smooth user journey.",
     stack: ["Python", "Django", "MySQL", "CSS3"],
-    link: "#"
+    link: "#",
+    image: "project_travel_mockup_1778773292016.png"
   },
   {
     title: "Syllabus Checkbox Tracker",
-    desc: "A productivity powerhouse for students. This tool uses a custom PHP backend to track syllabus progress with persistent state management, ensuring students never lose their place.",
+    desc: "A productivity powerhouse for students. This tool uses a custom PHP backend to track syllabus progress with persistent state management, ensuring students never lose their place. Features a responsive dashboard for multi-device access.",
     stack: ["PHP", "MySQL", "JavaScript", "Responsive"],
-    link: "#"
+    link: "#",
+    image: "project_tracker_mockup_1778773307403.png"
   },
   {
     title: "Click Dot Pg",
-    desc: "A comprehensive PG management solution. Designed for scale, it handles tenant lifecycle management, automated billing, and room inventory with a sleek glassmorphism dashboard.",
+    desc: "A comprehensive PG management solution. Designed for scale, it handles tenant lifecycle management, automated billing, and room inventory with a sleek glassmorphism dashboard, simplifying complex property administration.",
     stack: ["PHP", "SQL", "JavaScript", "Dashboard"],
-    link: "#"
+    link: "#",
+    image: "project_pg_mockup_1778773330050.png"
   }
 ];
 
@@ -272,6 +292,7 @@ modalTriggers.forEach(trigger => {
     document.getElementById('modal-title').textContent = data.title;
     document.getElementById('modal-desc').textContent = data.desc;
     document.getElementById('modal-link').href = data.link;
+    document.getElementById('modal-image').style.backgroundImage = `url('${data.image}')`;
     
     const stackContainer = document.getElementById('modal-stack');
     stackContainer.innerHTML = data.stack.map(s => `<span class="exp-tag">${s}</span>`).join('');
